@@ -17,7 +17,7 @@ import {
   markCompleted,
   recordCaseVote,
   getCaseVoteStats,
-} from '@/lib/supabase';
+} from '@/lib/api';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import CaseGrid from '@/components/CaseGrid';

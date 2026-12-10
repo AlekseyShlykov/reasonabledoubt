@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { loadTranslations, getStoredLocale, t } from '@/lib/i18n';
-import { getAllSessions, getCaseStatistics, type VerdictSession } from '@/lib/supabase';
+import { getAllSessions, getCaseStatistics, type VerdictSession } from '@/lib/api';
 import { CASE_POOL_MAX } from '@/lib/storage';
 
 export default function AdminPage() {
@@ -11,36 +11,31 @@ export default function AdminPage() {
   const [sessions, setSessions] = useState<VerdictSession[]>([]);
   const [stats, setStats] = useState<Record<number, { guilty: number; notGuilty: number }>>({});
   const [loading, setLoading] = useState(false);
+  const [loginError, setLoginError] = useState('');
 
   useEffect(() => {
     const locale = getStoredLocale();
     loadTranslations(locale);
   }, []);
 
-  const handleLogin = () => {
-    const expected =
-      (typeof process !== 'undefined' && process.env.NEXT_PUBLIC_ADMIN_PASSWORD) || '';
-    if (!expected) {
-      alert(t('admin.notConfigured'));
-      return;
-    }
-    if (password === expected) {
-      setAuthenticated(true);
-      loadData();
-    } else {
-      alert(t('admin.invalidPassword'));
-    }
-  };
-
-  const loadData = async () => {
+  const handleLogin = async () => {
+    if (loading) return;
     setLoading(true);
-    const [allSessions, caseStats] = await Promise.all([
-      getAllSessions(),
-      getCaseStatistics(),
-    ]);
-    setSessions(allSessions);
-    setStats(caseStats);
-    setLoading(false);
+    setLoginError('');
+    try {
+      const [allSessions, caseStats] = await Promise.all([
+        getAllSessions(password),
+        getCaseStatistics(),
+      ]);
+      setSessions(allSessions);
+      setStats(caseStats);
+      setAuthenticated(true);
+    } catch (error) {
+      setLoginError(error instanceof Error && error.message === 'Invalid password'
+        ? t('admin.invalidPassword') : t('admin.unavailable'));
+    } finally {
+      setLoading(false);
+    }
   };
 
   const exportCSV = () => {
@@ -152,10 +147,12 @@ export default function AdminPage() {
             </div>
             <button
               onClick={handleLogin}
+              disabled={loading}
               className="w-full px-4 py-2 border border-cyan cyan-text font-mono hover:bg-cyan hover:text-dark-bg transition-colors"
             >
               {t('admin.submit')}
             </button>
+            {loginError && <p role="alert" className="text-sm text-red-400">{loginError}</p>}
           </div>
         </div>
       </div>

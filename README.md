@@ -1,176 +1,83 @@
 # Reasonable Doubt
 
-A narrative game exploring AI predictions and human judgment. Players get **five random cases** (from ten) where an AI system has predicted harmful behavior with >99% probability. The player must decide: Guilty, or Not Guilty?
+A narrative game about AI predictions and human judgment. Each playthrough contains five random cases from a pool of nine, with seven interface languages.
 
-## GitHub Pages
+## Hosting and storage
 
-GitHub shows **README** at the repo root until you deploy a **built site**. This app uses **Next.js static export** (`out/`). Do this once:
+The game, its API, and PostgreSQL run together in the [Verdict Railway project](https://railway.com/project/b336a3ba-d0e7-4ae0-b06e-55a18ef36837).
 
-1. **Settings → Pages → Build and deployment → Source:** choose **GitHub Actions** (not “Deploy from a branch” on `main` alone).
-2. Push the workflow **`.github/workflows/deploy-pages.yml`** (included in this repo). It runs on every push to `main`.
-3. **Settings → Secrets and variables → Actions** — add repository secrets used at build time:
-   - `NEXT_PUBLIC_SUPABASE_URL`
-   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-   - Optional: `NEXT_PUBLIC_ADMIN_PASSWORD` (client-visible; only for the toy admin screen on static hosting)
-4. Wait for the green **Deploy to GitHub Pages** workflow, then open the **environment URL** (e.g. `https://<user>.github.io/<repo>/`).
+- Game: https://verdict-production-ee0e6cf8.up.railway.app
+- Health check: `/api/health` (also checks PostgreSQL connectivity).
+- `verdict` serves the Next.js static export and the Express API.
+- `Postgres` holds player sessions, verdicts, decision times, completion state, and community votes on a persistent volume.
+- The API connects through Railway private networking using `DATABASE_URL=${{Postgres.DATABASE_URL}}`.
+- Tables and indexes are created automatically at server startup from `database/schema.sql`. Startup never inserts sample votes.
 
-If those secrets are missing, the workflow still **builds and deploys**, but the site shows a notice and community percentages stay at zero until you add both secrets and push again.
+Supabase is no longer required. The former Supabase project was unavailable during migration; the owner chose to start without its data.
 
-**Project site** (`…github.io/<repo>/`): the workflow sets `NEXT_PUBLIC_BASE_PATH=/<repo>` automatically.
-
-**User site** (repo named `<user>.github.io`): the workflow leaves the base path empty (site at domain root).
-
-Local static build: `npm run build` → open `out/index.html` via a static server, or use `NEXT_PUBLIC_BASE_PATH=/YourRepo npm run build` to match GitHub.
-
-## Tech Stack
-
-- **Next.js 14** (App Router) + TypeScript
-- **TailwindCSS** for styling
-- **Supabase** (PostgreSQL) for data storage
-- Custom lightweight i18n system
-- LocalStorage for session management
-
-## Setup
-
-### 1. Install Dependencies
+## Local development
 
 ```bash
-npm install
-```
-
-### 2. Environment Variables
-
-Create a `.env.local` file in the root directory:
-
-```env
-NEXT_PUBLIC_SUPABASE_URL=your_supabase_project_url
-NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
-# Static export / GitHub Pages: admin check runs in the browser (build-time env)
-NEXT_PUBLIC_ADMIN_PASSWORD=your_admin_password
-```
-
-For **local `next dev`**, you can keep using `NEXT_PUBLIC_ADMIN_PASSWORD` for `/admin`, or leave it unset (admin shows “not configured”).
-
-### 3. Database Setup
-
-Run the following SQL in your Supabase SQL editor to create the required table:
-
-```sql
--- See schema.sql file for the complete schema
-```
-
-Or use the schema provided in `schema.sql`.
-
-### 4. Run Development Server
-
-```bash
+npm ci
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) in your browser.
-
-## Project Structure
-
-```
-/src
-  /app
-    /page.tsx                # Screen 1: Title + Start
-    /intro/page.tsx          # Screen 2: Typewriter intro
-    /cases/page.tsx          # Main gameplay (5 random cases)
-    /results/page.tsx        # Final results screen
-    /admin/page.tsx          # Admin panel (password from NEXT_PUBLIC_ADMIN_PASSWORD on static builds)
-  /components
-    Header.tsx               # Persistent header with progress
-    Footer.tsx                # Footer with creator info
-    Typewriter.tsx           # Character-by-character typing effect
-    CaseGrid.tsx             # 2x2 grid layout for case display
-    MetricCard.tsx           # Coefficient visualization
-    CoefTrend.tsx            # Trend indicators
-    AIPrediction.tsx         # AI prediction display
-    AIAnalysisViz.tsx        # Factor contribution visualization
-    VerdictButtons.tsx       # Guilty/Not Guilty buttons
-    ProgressDots.tsx         # Case progress indicators
-    LanguageSwitch.tsx       # EN/RU language toggle
-  /lib
-    i18n.ts                  # JSON loader + t() helper
-    storage.ts               # localStorage helpers
-    supabase.ts              # Supabase client & functions
-    data.ts                  # Case content & logic loaders
-  /styles
-    globals.css              # Global styles & Tailwind
-/public
-  /data
-    /locales
-      en/common.json         # UI text (English)
-      ru/common.json         # UI text (Russian)
-    /cases
-      en/cases.json          # Case narratives (English)
-      ru/cases.json          # Case narratives (Russian)
-    /logic
-      cases_logic.json       # Numbers, coefficients, graphs
-```
-
-## Features
-
-### User Flow
-
-1. **Title Screen** (`/`) - Start game, language selection
-2. **Intro Screen** (`/intro`) - Typewriter effect with game introduction
-3. **Cases Screen** (`/cases`) - Main gameplay with 5 random cases per run
-4. **Results Screen** (`/results`) - Community statistics and personal decisions
-5. **Admin Panel** (`/admin`) - Password-protected analytics and CSV export
-
-### Data Storage
-
-- **LocalStorage**: Session data, progress, verdicts
-- **Supabase**: All player sessions, verdicts, completion status
-- **Database Schema**: One row per player session with columns for each case verdict
-
-### Localization
-
-All user-visible text is stored in JSON files:
-- `common.json` - UI labels, buttons, headers
-- `cases.json` - Case narratives (per language)
-- `cases_logic.json` - Numbers and coefficients (language-independent)
-
-## Admin Panel
-
-Access at `/admin`. On **static hosting**, set **`NEXT_PUBLIC_ADMIN_PASSWORD`** at build time (same value as in GitHub Actions secrets if you use the deploy workflow). This is exposed in the client bundle — use only for a simple personal admin, not production secrets.
-
-Features:
-- View all sessions
-- Case-by-case statistics (% Guilty vs % Not Guilty)
-- CSV export of all session data
-- Filter by completion status
-
-## Visual Style
-
-- Dark background (#0b0f14)
-- Cold cyan/blue accents (#00b8d4, #00d9ff)
-- Monospace fonts for data and intro
-- Minimal, sterile, system-like interface
-- Thin borders and grid layouts
-
-## Development
+The local `.env.local` can point `NEXT_PUBLIC_API_URL` at the hosted Railway API, so frontend development needs no local database. To run the API locally as well, copy `.env.example` to `.env.local`, configure a reachable PostgreSQL `DATABASE_URL`, and run `npm run dev:api` in a second terminal. Use `NEXT_PUBLIC_API_URL=http://localhost:3001` for that setup.
 
 ```bash
-# Development server
-npm run dev
-
-# Production build (static files in ./out — for GitHub Pages, etc.)
-npm run build
-
-# Clean broken .next cache then dev (fixes 404 on main.js / fallback chunks)
-npm run dev:clean
-
-# Start Node production server (optional; GitHub Pages serves ./out as static files instead)
-npm start
-
-# Lint
+npm run build            # Next.js static export in out/
+npm start                # Express API + out/ on PORT (default 3001)
 npm run lint
+npx tsc --noEmit
+npm run db:migrate       # Initialize tables explicitly (also happens at startup)
+npm run verify:database  # Read-only connectivity and table counts
+npm run test:database    # Integration tests against DATABASE_URL or TEST_DATABASE_URL
 ```
 
-## License
+Database tests create uniquely named fixtures and remove them afterward. `npm run seed:caseVotes` deliberately inserts 90 synthetic votes; use it only when sample data is wanted.
 
-Created by Alex Shlykov
+## Environment variables
 
+| Variable | Visibility | Purpose |
+| --- | --- | --- |
+| `DATABASE_URL` | Server only | PostgreSQL connection string; use the Railway reference above |
+| `ADMIN_PASSWORD` | Server only | Password for `/admin`; checked by the API |
+| `PORT` | Server only | API/static server port; Railway uses `8080` |
+| `NEXT_PUBLIC_API_URL` | Public, build time | API origin; empty means the site's own origin |
+| `NEXT_PUBLIC_SITE_URL` | Public, build time | Site origin for social preview images |
+
+Never put database credentials or the admin password in a `NEXT_PUBLIC_*` variable. The generated admin password is stored in the ignored local `.env.local` and in the Railway service variables.
+
+## GitHub Pages and itch.io
+
+Static hosting remains supported; both versions use the same Railway API and database. These builds need `NEXT_PUBLIC_API_URL` set to the public Railway origin. The API supports CORS without cookies, including the itch.io iframe.
+
+The GitHub Pages workflow uses the deployed Railway URL by default; set the repository **variable** `NEXT_PUBLIC_API_URL` to override it. No Supabase or admin password Actions secrets are needed. Enable **Settings → Pages → Source → GitHub Actions** and push to `main` to publish.
+
+```bash
+npm run build:itch
+```
+
+This produces `reasonable-doubt-itch.zip` with relative asset paths and HTML navigation. The configured API origin is baked into the build; uploading a rebuilt archive updates an existing itch.io game.
+
+## Deploying changes to Railway
+
+The Railway service settings use Railpack, build with `npm run build`, start with `npm start`, and check `/api/health`. Upload local source with explicit project/environment/service scope:
+
+```bash
+railway up --project b336a3ba-d0e7-4ae0-b06e-55a18ef36837 --environment a16d9b73-e0ff-4a30-9ff7-ad8d13d1888a --service 7bd2e1d3-f58e-4654-88ff-aa03dd20c191 --detach
+```
+
+Verify the submitted deployment reaches `SUCCESS`. `.railwayignore` excludes local secrets and build outputs. The current service deploys from uploaded local source; a GitHub push alone does not redeploy Railway.
+
+## Project layout
+
+- `src/app/`: title, intro, gameplay, results, and admin pages.
+- `src/lib/api.ts`: browser API requests; no database client or credentials.
+- `src/lib/storage.ts`: local progress and case order.
+- `server/`: Express API, PostgreSQL pool, startup migration, integration tests.
+- `database/schema.sql`: PostgreSQL application tables and indexes.
+- `public/data/`: translations, case narratives, and numerical case logic.
+- `scripts/`: database checks, explicit sample votes, and itch.io packaging.
+
+Created by Alex Shlykov.

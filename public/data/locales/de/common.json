@@ -86,8 +86,7 @@
     "noCommunityData": "Für diesen Fall gibt es noch keine Stimmen in der Datenbank. Sobald andere spielen, erscheinen hier Prozentsätze.",
     "communityVotesTitle": "Antworten anderer Geschworener",
     "voteCount": "Stimmen: {{n}}",
-    "statsFailed": "Statistiken konnten nicht geladen werden: {{message}}",
-    "supabaseNotConfigured": "Community-Statistiken sind nicht verfügbar: Dieser GitHub-Pages-Build wurde ohne NEXT_PUBLIC_SUPABASE_URL und NEXT_PUBLIC_SUPABASE_ANON_KEY erstellt. Füge beides als Actions-Secrets hinzu und deploye neu."
+    "statsFailed": "Statistiken konnten nicht geladen werden: {{message}}"
   },
   "admin": {
     "title": "Admin-Bereich",
@@ -95,7 +94,6 @@
     "password": "Passwort",
     "submit": "Senden",
     "invalidPassword": "Ungültiges Passwort",
-    "notConfigured": "Admin-Login ist nicht konfiguriert. Setze NEXT_PUBLIC_ADMIN_PASSWORD beim statischen Build.",
     "sessions": "Sitzungen",
     "exportCSV": "CSV exportieren",
     "case": "Fall",
@@ -107,7 +105,8 @@
     "createdAt": "Erstellt am",
     "locale": "Sprache",
     "completed": "Abgeschlossen",
-    "completedAt": "Abgeschlossen am"
+    "completedAt": "Abgeschlossen am",
+    "unavailable": "Der Adminzugriff ist nicht verfügbar. Bitte versuche es später erneut."
   },
   "aiFactorLabels": {
     "technicalCapability": "Technical capability",

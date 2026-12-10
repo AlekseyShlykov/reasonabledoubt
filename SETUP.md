@@ -1,85 +1,39 @@
-# Quick Setup Guide
+# Setup
 
-## Prerequisites
+The deployed game and PostgreSQL database live in the [Verdict Railway project](https://railway.com/project/b336a3ba-d0e7-4ae0-b06e-55a18ef36837). See [README.md](README.md) for all commands and hosting options.
 
-- Node.js 18+ installed
-- A Supabase account (free tier works)
-
-## Step-by-Step Setup
-
-### 1. Install Dependencies
+## Frontend development using the hosted API
 
 ```bash
-npm install
-```
-
-### 2. Set Up Supabase
-
-1. Go to [supabase.com](https://supabase.com) and create a new project
-2. Wait for the project to initialize
-3. Go to SQL Editor
-4. Copy and paste the contents of `schema.sql`
-5. Run the SQL to create the table
-
-### 3. Get Supabase Credentials
-
-1. In Supabase dashboard, go to Settings → API
-2. Copy:
-   - Project URL → `NEXT_PUBLIC_SUPABASE_URL`
-   - `anon` `public` key → `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-
-### 4. Create Environment File
-
-Create `.env.local` in the project root:
-
-```env
-NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
-NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key-here
-ADMIN_PASSWORD=choose-a-secure-password
-```
-
-### 5. Run Development Server
-
-```bash
+npm ci
 npm run dev
 ```
 
-Visit [http://localhost:3000](http://localhost:3000)
+Set this public origin in `.env.local`:
 
-## Testing
-
-1. **Home Page** (`/`) - Should show title and start button
-2. **Intro** (`/intro`) - Typewriter effect should play
-3. **Cases** (`/cases`) - Should load case 1 with 2x2 grid
-4. **Results** (`/results`) - Should show after completing 10 cases
-5. **Admin** (`/admin`) - Login with `ADMIN_PASSWORD` to view analytics
-
-## Troubleshooting
-
-### "Cannot find module" errors
-- Run `npm install` first
-- Make sure you're in the project root directory
-
-### Supabase connection errors
-- Verify your `.env.local` file has correct values
-- Check that the table was created (go to Table Editor in Supabase)
-- Ensure RLS policies allow inserts/selects (see schema.sql)
-
-### TypeScript errors
-- These should resolve after `npm install`
-- If they persist, try deleting `node_modules` and `.next`, then reinstall
-
-## Production Build
-
-```bash
-npm run build
-npm start
+```env
+NEXT_PUBLIC_API_URL=https://verdict-production-ee0e6cf8.up.railway.app
 ```
 
-## Notes
+Open http://localhost:3000. Sessions and votes are written to the hosted database.
 
-- All user-visible text is in JSON files under `/public/data`
-- Session data is stored in both localStorage and Supabase
-- Admin panel requires the password from `ADMIN_PASSWORD` env variable
-- The game supports English and Russian languages
+## Local API and database
 
+Copy `.env.example` to `.env.local`, set `DATABASE_URL` to a reachable PostgreSQL instance and choose `ADMIN_PASSWORD`. Run `npm run dev:api` alongside `npm run dev`. Database tables are initialized automatically.
+
+## New Railway installation
+
+1. Add a PostgreSQL service named `Postgres` with a persistent volume.
+2. Add the application service and deploy this repository.
+3. Set `DATABASE_URL` to `${{Postgres.DATABASE_URL}}`, set a private `ADMIN_PASSWORD`, and set `PORT=8080`.
+4. Leave `NEXT_PUBLIC_API_URL` empty for the same-origin Railway site.
+5. Generate a public domain targeting port 8080 and set `NEXT_PUBLIC_SITE_URL` to it.
+6. Wait for `/api/health` and the deployment to become healthy.
+
+In the service settings, choose Railpack, set build command `npm run build`, start command `npm start`, and health check `/api/health` with a 120-second timeout.
+
+The schema is in `database/schema.sql`. Supabase is no longer used. This installation starts without historical data, as requested after the old Supabase endpoint proved unavailable.
+
+## Admin
+
+Open `/admin` and enter `ADMIN_PASSWORD` from the local ignored `.env.local` or the Railway application's variables. Authentication runs on the server. Sessions and CSV data require that password; public endpoints expose only aggregate statistics.

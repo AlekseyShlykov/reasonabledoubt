@@ -86,8 +86,7 @@
     "noCommunityData": "このケースの投票はまだデータベースにありません。ほかのプレイヤーがプレイすると、ここに割合が表示されます。",
     "communityVotesTitle": "他の陪審員の回答",
     "voteCount": "投票数: {{n}}",
-    "statsFailed": "統計を読み込めませんでした: {{message}}",
-    "supabaseNotConfigured": "コミュニティ統計は利用できません。このGitHub Pagesビルドは NEXT_PUBLIC_SUPABASE_URL と NEXT_PUBLIC_SUPABASE_ANON_KEY なしで生成されています。Actionsのシークレットに追加して再デプロイしてください。"
+    "statsFailed": "統計を読み込めませんでした: {{message}}"
   },
   "admin": {
     "title": "管理パネル",
@@ -95,7 +94,6 @@
     "password": "パスワード",
     "submit": "送信",
     "invalidPassword": "パスワードが違います",
-    "notConfigured": "管理ログインは未設定です。静的ビルド時に NEXT_PUBLIC_ADMIN_PASSWORD を設定してください。",
     "sessions": "セッション",
     "exportCSV": "CSVエクスポート",
     "case": "ケース",
@@ -107,7 +105,8 @@
     "createdAt": "作成日時",
     "locale": "言語",
     "completed": "完了",
-    "completedAt": "完了日時"
+    "completedAt": "完了日時",
+    "unavailable": "管理画面にアクセスできません。しばらくしてからもう一度お試しください。"
   },
   "aiFactorLabels": {
     "technicalCapability": "Technical capability",

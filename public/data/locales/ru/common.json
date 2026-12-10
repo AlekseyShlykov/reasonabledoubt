@@ -86,8 +86,7 @@
     "noCommunityData": "В базе пока нет голосов по этому делу. Когда другие игроки пройдут игру, здесь появятся проценты.",
     "communityVotesTitle": "Ответы других присяжных",
     "voteCount": "Голосов: {{n}}",
-    "statsFailed": "Не удалось загрузить статистику: {{message}}",
-    "supabaseNotConfigured": "Статистика «все игроки» недоступна: в сборке GitHub Pages не были заданы NEXT_PUBLIC_SUPABASE_URL и NEXT_PUBLIC_SUPABASE_ANON_KEY. Добавьте их в секреты репозитория и перезапустите деплой."
+    "statsFailed": "Не удалось загрузить статистику: {{message}}"
   },
   "admin": {
     "title": "Панель администратора",
@@ -95,7 +94,6 @@
     "password": "Пароль",
     "submit": "Отправить",
     "invalidPassword": "Неверный пароль",
-    "notConfigured": "Вход в админку не настроен. Задайте NEXT_PUBLIC_ADMIN_PASSWORD при сборке статики.",
     "sessions": "Сессии",
     "exportCSV": "Экспорт CSV",
     "case": "Дело",
@@ -107,7 +105,8 @@
     "createdAt": "Создано",
     "locale": "Язык",
     "completed": "Завершено",
-    "completedAt": "Завершено в"
+    "completedAt": "Завершено в",
+    "unavailable": "Не удалось открыть админку. Попробуйте позже."
   },
   "aiFactorLabels": {
     "accessToExperimentalMaterials": "Доступ к экспериментальным материалам",

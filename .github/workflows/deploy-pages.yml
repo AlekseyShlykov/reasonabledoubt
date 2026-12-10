@@ -1,7 +1,6 @@
 # Build static Next.js site to `out/` and publish to GitHub Pages (Actions).
 # Repo → Settings → Pages → Source: "GitHub Actions".
-# Add repository secrets: NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY
-# Optional: NEXT_PUBLIC_ADMIN_PASSWORD (weak; exposed in client bundle — use only for a toy admin panel).
+# Optional repository variable: NEXT_PUBLIC_API_URL (public Railway API origin).
 
 name: Deploy to GitHub Pages
 
@@ -47,23 +46,10 @@ jobs:
         run: |
           echo "NEXT_PUBLIC_SITE_URL=https://${GITHUB_REPOSITORY_OWNER}.github.io" >> "$GITHUB_ENV"
 
-      - name: Warn if Supabase secrets missing (community stats)
-        run: |
-          if [ -z "$NEXT_PUBLIC_SUPABASE_URL" ] || [ -z "$NEXT_PUBLIC_SUPABASE_ANON_KEY" ]; then
-            echo "::warning::Community stats disabled: add Actions secrets NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY (Settings → Secrets and variables → Actions), then redeploy. Build continues without them."
-          else
-            echo "Supabase env present — community stats will be available in the built site."
-          fi
-        env:
-          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
-          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
-
       - name: Install and build
         run: npm ci && npm run build
         env:
-          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
-          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
-          NEXT_PUBLIC_ADMIN_PASSWORD: ${{ secrets.NEXT_PUBLIC_ADMIN_PASSWORD }}
+          NEXT_PUBLIC_API_URL: ${{ vars.NEXT_PUBLIC_API_URL || 'https://verdict-production-ee0e6cf8.up.railway.app' }}
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3

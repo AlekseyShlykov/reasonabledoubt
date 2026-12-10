@@ -86,8 +86,7 @@
     "noCommunityData": "Aún no hay votos en la base de datos para este caso. Cuando otras personas jueguen, aparecerán los porcentajes aquí.",
     "communityVotesTitle": "Respuestas de otros jurados",
     "voteCount": "Votos: {{n}}",
-    "statsFailed": "No se pudieron cargar las estadísticas: {{message}}",
-    "supabaseNotConfigured": "Las estadísticas de la comunidad no están disponibles: esta compilación de GitHub Pages se generó sin NEXT_PUBLIC_SUPABASE_URL y NEXT_PUBLIC_SUPABASE_ANON_KEY. Añádelas como secretos de Actions y vuelve a desplegar."
+    "statsFailed": "No se pudieron cargar las estadísticas: {{message}}"
   },
   "admin": {
     "title": "Panel de administración",
@@ -95,7 +94,6 @@
     "password": "Contraseña",
     "submit": "Enviar",
     "invalidPassword": "Contraseña incorrecta",
-    "notConfigured": "El acceso de administrador no está configurado. Establece NEXT_PUBLIC_ADMIN_PASSWORD al construir el sitio estático.",
     "sessions": "Sesiones",
     "exportCSV": "Exportar CSV",
     "case": "Caso",
@@ -107,7 +105,8 @@
     "createdAt": "Creado el",
     "locale": "Idioma",
     "completed": "Completado",
-    "completedAt": "Completado el"
+    "completedAt": "Completado el",
+    "unavailable": "El acceso de administración no está disponible. Inténtalo más tarde."
   },
   "aiFactorLabels": {
     "technicalCapability": "Technical capability",
